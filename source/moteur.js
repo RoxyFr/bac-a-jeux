@@ -189,7 +189,9 @@ function creerMoteur(meta) {
     if (pc.gpuNote && !c.gpu) flou.push('la carte graphique');
     if (pc.cpuNote && !c.cpu) flou.push('le processeur');
     if (pc.ram && !c.ram) flou.push('la mémoire');
-    if (!g.config && flou.length) contre.unshift("On n'a pas encore lu sa config minimale. Vu les jeux du même genre, ça devrait tourner, mais vérifie sur Steam.");
+    const trop = bloque(g.besoin, pc);
+    if (trop) contre.unshift(trop.includes('gpu') && !c.gpu ? 'Sa config minimale risque de dépasser ton PC. Vérifie-la sur Steam.' : `Il demande plus que ton PC : ${trop.map(x => ({ ram: 'mémoire', gpu: 'carte graphique', cpu: 'processeur' })[x]).join(', ')}.`);
+    else if (!g.config && flou.length) contre.unshift("On n'a pas encore lu sa config minimale. Vu les jeux du même genre, ça devrait tourner, mais vérifie sur Steam.");
     else if (flou.length) contre.unshift(`Steam reste flou sur ${flou.join(' et ')} qu'il faut. Vérifie la fiche.`);
     else if (pc.gpuNote || pc.cpuNote || pc.ram) pour.push({ t: 'Ton PC a au moins la config minimale.', f: 8 });
     if (!(g.d & F.fr)) contre.push("Il n'est pas traduit en français.");

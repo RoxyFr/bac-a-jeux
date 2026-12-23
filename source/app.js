@@ -84,7 +84,13 @@ function bac(jeux, texte) {
   const avant = new Map([...zone.children].map(i => [+i.dataset.id, i]));
   jeux.forEach((g, i) => {
     let img = avant.get(g.id);
-    if (!img) { img = visuel(g, 'boite', 'entre'); img.dataset.id = g.id; zone.append(img); }
+    if (!img) { 
+      img = visuel(g, 'boite', 'entre', g.nom); img.dataset.id = g.id;
+      img.tabIndex = 0; img.setAttribute('role', 'button');
+      img.onclick = () => infos(g);
+      img.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); infos(g); } };
+      zone.append(img);
+    }
     avant.delete(g.id);
     // Sur l'accueil, deux rangées qui se chevauchent.
     const tasse = jeux.length > 12, moitie = Math.ceil(jeux.length / 2), rang = tasse && i >= moitie ? 1 : 0;
@@ -100,6 +106,20 @@ function bac(jeux, texte) {
 }
 function majBac() {
   bac(M.choisir(etat, 9), nb(M.classer(etat).total, 'jeu encore dans le bac', 'jeux encore dans le bac'));
+}
+
+// La fiche qui s'ouvre quand on clique sur une jaquette du bac.
+function infos(g) {
+  const repondu = Object.keys(etat.rep).length || etat.aimes.length || etat.config, e = M.expliquer(g, etat);
+  const studio = h('span'), pour = repondu ? e.pour : [];
+  detail(g.id).then(d => { if (d.studio) studio.textContent = ` Par ${d.studio}.`; });
+  const liste = (titre, l, classe) => l.length > 0 && [h('h3', {}, titre), h('ul', { class: classe }, l.map(t => h('li', {}, t)))];
+  const boite = h('dialog', { class: 'infos', 'aria-label': g.nom, onclose: () => boite.remove(), onclick: ev => { if (ev.target === boite) boite.close(); } },
+    h('div', { class: 'haut' }, visuel(g, 'tete'), h('button', { class: 'fermer', onclick: () => boite.close() }, 'Fermer')), vuesDe(g, 3),
+    h('div', { class: 'fiche' }, h('h2', {}, g.nom), h('p', { class: 'faits' }, faits(g), studio), texteDe(g, 400, 'resume'),
+      liste('Pourquoi il est dans le bac', pour), liste('Ce qui peut te gêner', e.contre, 'contre'),
+      h('div', { class: 'actions' }, h('a', { class: 'gros', href: steam(g), target: '_blank', rel: 'noopener' }, 'Voir sur Steam'), prix(g))));
+  document.body.append(boite); boite.showModal();
 }
 
 function accueil() {
