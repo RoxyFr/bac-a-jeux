@@ -1,0 +1,51 @@
+# Chaque nuit : relit les jeux et les prix sur Steam, puis remet le site en ligne.
+# À chaque changement de la page : remet juste la page en ligne, avec les jeux de la nuit.
+name: Mise à jour du site
+on:
+  schedule:
+    - cron: '17 2 * * *' # 3 h 17 en France l'hiver, 4 h 17 l'été
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Minutes passées à lire les configs minimales
+        default: '60'
+  push:
+    branches: [main]
+    paths: ['source/**', 'outils/assembler.mjs']
+permissions:
+  contents: write
+  pages: write
+  actions: write
+concurrency:
+  group: site
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Reprendre le site en ligne
+        run: |
+          git clone -q --depth 1 --branch gh-pages "https://github.com/$GITHUB_REPOSITORY.git" site
+          rm -rf site/.git
+          mkdir -p outils/cache
+          cp site/lectures/*.json outils/cache/
+      - name: Lire les jeux et les prix sur Steam
+        if: github.event_name != 'push'
+        env:
+          MINUTES: ${{ inputs.minutes || '60' }}
+        run: node outils/catalogue.mjs --minutes "$MINUTES"
+      - name: Mettre en ligne
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          DEPOT="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" bash outils/publier.sh
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Rester programmé # GitHub coupe les tâches de nuit d'un dépôt sans activité depuis 60 jours
+        if: github.event_name == 'schedule'
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/nuit.yml/enable"

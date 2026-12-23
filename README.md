@@ -74,7 +74,7 @@ Lire aussi des configs minimales pendant une heure. Relance la commande quand tu
 node outils/catalogue.mjs --reprendre --minutes 60
 ```
 
-Pour ajouter un jeu écarté par le tri, mets son numéro Steam dans `outils/ajouts.json`. Pour mettre en ligne : `bash outils/publier.sh`.
+Pour ajouter un jeu écarté par le tri, mets son numéro Steam dans `outils/ajouts.json`. Chaque nuit, GitHub relit les jeux et les prix, puis remet le site en ligne tout seul. Un changement dans `source/` part en ligne dès qu'il arrive sur `main`.
 
 </details>
 
@@ -88,6 +88,8 @@ Pour ajouter un jeu écarté par le tri, mets son numéro Steam dans `outils/ajo
 | `source/materiel.js` | La puissance des cartes graphiques et des processeurs |
 | `source/app.js`, `source/style.css` | L'affichage |
 | `outils/catalogue.mjs` | La collecte des jeux sur Steam |
+| `.github/workflows/nuit.yml` | La mise à jour de chaque nuit |
+| `discord/` | L'envoi des demandes de jeux |
 
 </details>
 

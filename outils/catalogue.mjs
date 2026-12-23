@@ -82,7 +82,8 @@ for (let i = 0; i < ajouts.length; i += 50) {
 }
 const jeux = [...vus.values()].sort((a, b) => b.avis - a.avis || b.id - a.id);
 console.log('gardés', jeux.length, 'écartés', refus);
-if (jeux.length < 50000) throw new Error('Catalogue trop petit, on garde l\'ancien');
+const ancien = path.join(SORTIE, 'meta.json'), avant = fs.existsSync(ancien) ? JSON.parse(fs.readFileSync(ancien, 'utf8')).total : 0;
+if (jeux.length < Math.max(50000, avant * .9)) throw new Error('Catalogue trop petit, on garde l\'ancien');
 
 fs.writeFileSync(LISTE, JSON.stringify(jeux));
 

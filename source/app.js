@@ -5,7 +5,7 @@ const EN_LIGNE = 'https://roxyfr.github.io/bac-a-jeux/';
 let M, META;
 const $ = id => document.getElementById(id);
 const CLE = 'bac-a-jeux';
-const neuf = () => ({ rep: {}, duels: {}, aimes: [], joues: [], rejets: [], config: null, ici: null, chemin: [] });
+const neuf = () => ({ rep: {}, duels: {}, aimes: [], essayer: [], joues: [], rejets: [], config: null, ici: null, chemin: [] });
 let etat = neuf(), retour = false, place = null; // place : la question à reprendre après une modification
 let quandCharge = null; // ce que l'écran en cours refait quand d'autres jeux arrivent
 try {
@@ -56,7 +56,7 @@ const steam = g => `https://store.steampowered.com/app/${g.id}/`;
 const nb = (n, un, des) => `${n.toLocaleString('fr-FR')} ${n > 1 ? des : un}`;
 
 function afficher(...contenu) {
-  quandCharge = null;
+  quandCharge = null; document.querySelector('.avis')?.remove();
   $('page').replaceChildren(...contenu);
   scrollTo(0, 0);
   const t = $('page').querySelector('h1');
@@ -72,7 +72,7 @@ function entete(page) {
     avance = h('label', { class: 'avance' }, reste ? `Question ${n}, encore ${reste} après` : `Question ${n}, la dernière`, h('progress', { value: n, max: n + reste }));
   }
   $('haut').replaceChildren(h('button', { class: 'enseigne', onclick: accueil }, 'Bac à jeux'), avance || '',
-    h('nav', {}, lien('Tous les jeux', 'tous', () => tous()), DEMANDES && lien('Demander un jeu', 'demande', () => demander()),
+    h('nav', {}, lien('Tous les jeux', 'tous', () => tous()), lien('Mes jeux', 'mes', mesJeux), DEMANDES && lien('Demander un jeu', 'demande', () => demander()),
       h('a', { class: 'onglet', href: GITHUB, target: '_blank', rel: 'noopener', 'aria-label': 'Mettre une étoile sur GitHub' }, 'GitHub')));
 }
 
@@ -118,7 +118,7 @@ function infos(g) {
     h('div', { class: 'haut' }, visuel(g, 'tete'), h('button', { class: 'fermer', onclick: () => boite.close() }, 'Fermer')), vuesDe(g, 3),
     h('div', { class: 'fiche' }, h('h2', {}, g.nom), h('p', { class: 'faits' }, faits(g), studio), texteDe(g, 400, 'resume'),
       liste('Pourquoi il est dans le bac', pour), liste('Ce qui peut te gêner', e.contre, 'contre'),
-      h('div', { class: 'actions' }, h('a', { class: 'gros', href: steam(g), target: '_blank', rel: 'noopener' }, 'Voir sur Steam'), prix(g))));
+      h('div', { class: 'actions' }, h('a', { class: 'gros', href: steam(g), target: '_blank', rel: 'noopener' }, 'Voir sur Steam'), prix(g), essayer(g))));
   document.body.append(boite); boite.showModal();
 }
 
@@ -140,7 +140,8 @@ function accueil() {
   while (pris.size < 26) pris.add(Math.floor(Math.random() * Math.min(500, M.charges)));
   bac([...pris].map(i => M.jeu(i)).filter(g => !(g.d & F.vr)), `${META.total.toLocaleString('fr-FR')} jeux dans le bac`);
 }
-function recommencer() { etat = neuf(); garder(); question(QUESTIONS[0].id); }
+// Les jeux rangés à la main restent : ils se retirent un par un dans « Mes jeux ».
+function recommencer() { const { essayer, joues, rejets } = etat; etat = { ...neuf(), essayer, joues, rejets }; garder(); question(QUESTIONS[0].id); }
 
 function avancer(id) {
   if (retour) return resultat();
@@ -327,11 +328,28 @@ function config(q) {
 function faits(g) {
   return [g.avis ? `${Math.round(g.ratio * 100)} % d'avis positifs sur ${g.avis.toLocaleString('fr-FR')}` : 'Aucun avis pour le moment', g.an ? `sorti en ${g.an}` : null].filter(Boolean).join(', ') + '.';
 }
+// Un jeu n'est que dans une liste à la fois. Sans liste, il est retiré de partout.
+function ranger(g, liste) {
+  for (const l of ['essayer', 'joues', 'rejets']) etat[l] = etat[l].filter(i => i !== g.id);
+  if (liste) etat[liste].push(g.id);
+  garder();
+}
 function ecarter(g, liste) {
-  etat[liste].push(g.id); garder();
-  const y = scrollY; resultat(); scrollTo(0, y);
+  const avant = etat.essayer.includes(g.id) ? 'essayer' : null;
+  const refaire = () => { const y = scrollY; resultat(); scrollTo(0, y); };
+  ranger(g, liste); refaire();
+  document.body.append(h('div', { class: 'avis', role: 'status' }, h('span', {}, `${g.nom} ne te sera plus proposé.`),
+    h('button', { class: 'lien', onclick: () => { ranger(g, avant); refaire(); } }, 'Annuler')));
+}
+// Le bouton « À essayer », le même partout. Il change de texte quand le jeu est dans la liste.
+function essayer(g, classe = 'lien') {
+  const b = h('button', { class: classe, onclick: () => { ranger(g, etat.essayer.includes(g.id) ? null : 'essayer'); dire(); } });
+  const dire = () => { const oui = etat.essayer.includes(g.id); b.textContent = oui ? 'Retirer de ma liste' : 'À essayer'; b.classList.toggle('pris-en-liste', oui); b.setAttribute('aria-label', `${b.textContent} : ${g.nom}`); };
+  dire();
+  return b;
 }
 const sorties = g => [
+  essayer(g),
   h('button', { class: 'lien', onclick: () => ecarter(g, 'joues') }, 'Déjà joué'),
   h('button', { class: 'lien', onclick: () => ecarter(g, 'rejets') }, 'Pas pour moi')];
 
@@ -382,6 +400,26 @@ function resultat() {
 function decrirePC() { const p = lirePC(etat.config); return [p.type, p.gpuNom, p.cpuNom, p.ram && `${p.ram} Go`].filter(Boolean).join(', '); }
 function changer(id) { place = etat.ici; retour = true; question(id); }
 
+// Les jeux rangés à la main : ceux à essayer, puis ceux qu'on a écartés et qu'on peut remettre.
+function mesJeux() {
+  document.body.className = 'liste'; retour = false;
+  entete('mes');
+  const rayon = (titre, liste, bouton, vide) => {
+    const jeux = etat[liste].map(jeuDe).filter(Boolean).reverse(), perdus = M.charges < M.total ? 0 : etat[liste].length - jeux.length;
+    const sortir = g => { ranger(g, null); const y = scrollY; mesJeux(); scrollTo(0, y); };
+    return h('section', { class: 'rangement' }, h('h2', {}, titre),
+      jeux.length ? h('ul', { class: 'grille' }, jeux.map(g => h('li', {}, h('a', { href: steam(g), target: '_blank', rel: 'noopener' }, visuel(g, 'tete'), h('strong', {}, g.nom), h('span', { class: 'bas' }, h('span', {}, g.an || ''), prix(g))),
+        h('button', { class: 'coin', 'aria-label': `${bouton} : ${g.nom}`, onclick: () => sortir(g) }, bouton)))) : h('p', {}, M.charges < M.total && etat[liste].length ? 'Les jeux arrivent...' : vide),
+      perdus > 0 && h('p', {}, `${nb(perdus, "jeu n'est", 'jeux ne sont')} plus en vente sur Steam.`));
+  };
+  afficher(h('section', { class: 'tous' }, h('h1', {}, 'Mes jeux'),
+    rayon('À essayer', 'essayer', 'Retirer', 'Rien pour le moment. Clique sur « À essayer » sous un jeu qui te tente.'),
+    etat.rejets.length > 0 && rayon('Pas pour moi', 'rejets', 'Remettre dans le bac', ''),
+    etat.joues.length > 0 && rayon('Déjà joué', 'joues', 'Remettre dans le bac', ''),
+    h('p', { class: 'note' }, 'Ta liste reste dans ce navigateur. Elle ne te suit pas sur un autre appareil.')));
+  if (M.charges < M.total) quandCharge = () => { const y = scrollY; mesJeux(); scrollTo(0, y); };
+}
+
 // Tous les jeux du site.
 const RAYONS = [['Action', 'Action'], ['Aventure', 'Adventure'], ['Tir', 'Shooter'], ['Jeu de rôle', 'RPG'], ['Stratégie', 'Strategy'], ['Gestion', 'Management'], ['Simulation', 'Simulation'], ['Survie', 'Survival'], ['Horreur', 'Horror'], ['Réflexion', 'Puzzle'], ['Plateforme', 'Platformer'], ['Combat', 'Fighting'], ['Course', 'Racing'], ['Sport', 'Sports'], ['Cartes', 'Card Game'], ['Roguelike', 'Roguelike'], ['Histoire', 'Story Rich'], ['Monde ouvert', 'Open World'], ['Indé', 'Indie'], ['Pixel art', 'Pixel Graphics'], ['Manga', 'Anime'], ['Détente', 'Relaxing']];
 let filtre = { texte: '', tri: 'connus', rayon: '', prixMax: -1, drapeaux: 0 };
@@ -396,7 +434,7 @@ function tous(texte) {
   function suite() {
     const l = trouves.slice(montres, montres + 48).map(i => M.jeu(i)); montres += l.length;
     grille.append(...l.map(g => h('li', {}, h('a', { href: steam(g), target: '_blank', rel: 'noopener' }, visuel(g, 'tete'), h('strong', {}, g.nom),
-      h('span', { class: 'bas' }, h('span', {}, [g.an, g.avis ? `${Math.round(g.ratio * 100)} % d'avis positifs` : 'aucun avis'].filter(Boolean).join(', ')), prix(g))))));
+      h('span', { class: 'bas' }, h('span', {}, [g.an, g.avis ? `${Math.round(g.ratio * 100)} % d'avis positifs` : 'aucun avis'].filter(Boolean).join(', ')), prix(g))), essayer(g, 'coin'))));
     plus.hidden = montres >= trouves.length;
   }
   function maj() {

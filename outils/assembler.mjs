@@ -10,6 +10,8 @@ export function assembler() {
   const page = lire('page.html')
     .replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${css}</style>`)
     .replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>\n${lire(f).replace(/<\/script/gi, '<\\/script')}</script>`);
+  fs.mkdirSync(path.join(RACINE, 'site'), { recursive: true });
   fs.writeFileSync(path.join(RACINE, 'site', 'index.html'), page);
+  fs.copyFileSync(path.join(RACINE, 'source', 'apercu.jpg'), path.join(RACINE, 'site', 'apercu.jpg'));
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) assembler();

@@ -30,7 +30,7 @@ h1:focus, h2:focus { outline: none; box-shadow: none; }
 /* En-tête */
 #haut { display: flex; align-items: center; gap: 1.25rem; padding: 0 clamp(1rem, 4vw, 3.5rem); min-height: 68px; }
 .enseigne { font: 1.35rem/1 Bowlby, sans-serif; background: var(--rouge); border: 0; padding: 1.35rem 1.1rem .8rem; align-self: flex-start; color: #fff; box-shadow: 0 5px 0 #8f101b; }
-#haut nav { margin-left: auto; display: flex; gap: .4rem 1.4rem; }
+#haut nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
 .onglet { color: inherit; text-decoration: none; border: 0; background: none; padding: .7rem 0; font-weight: 700; text-underline-offset: .35em; }
 .onglet:hover { text-decoration: underline; text-decoration-thickness: 3px; }
 .onglet[aria-current] { text-decoration: underline; text-decoration-thickness: 4px; text-decoration-color: var(--jaune); }
@@ -198,6 +198,17 @@ body.resultat #bac, body.liste #bac { display: none; }
 .grille .prix { font-size: 1rem; text-align: right; }
 .grille .prix s { display: block; margin: 0 0 .25rem; }
 .note { margin-top: 1.8rem; }
+.grille li { position: relative; display: flex; flex-direction: column; }
+.grille li > a { flex: 1; height: auto; }
+.coin { position: absolute; top: 0; right: 0; border: 0; background: var(--encre); color: #fff; font-size: 1rem; font-weight: 700; padding: .45rem .7rem; }
+.coin:hover, .coin.pris-en-liste { background: var(--jaune); color: var(--encre); }
+.coin:focus-visible { outline-offset: -4px; }
+.rangement { margin-top: 2rem; }
+.rangement h2 { font: 1.6rem/1.2 Bowlby, sans-serif; margin-bottom: 1rem; }
+
+/* Un jeu vient d'être écarté */
+.avis { position: fixed; z-index: 30; left: 50%; bottom: 1.2rem; translate: -50% 0; width: max-content; max-width: calc(100vw - 2rem); display: flex; align-items: center; gap: .4rem 1.2rem; padding: .5rem 1.2rem; background: var(--jaune); color: var(--encre); border: 4px solid var(--encre); }
+.avis .lien { font-weight: 700; }
 
 /* Demande */
 .demande { display: grid; gap: 1.2rem; max-width: 560px; margin-top: 1.6rem; }
@@ -244,6 +255,7 @@ body.resultat #bac, body.liste #bac { display: none; }
   .duel strong { font-size: 1rem; padding: .7rem .7rem .2rem; }
   .duel p { padding: 0 .7rem .8rem; font-size: 1rem; }
   .enseigne { font-size: .95rem; padding: 1.2rem .8rem .75rem; }
-  #haut nav { gap: .4rem .9rem; font-size: 1rem; }
+  #haut nav { gap: 0 .9rem; font-size: 1rem; }
+  .onglet { padding: .35rem 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
