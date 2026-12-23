@@ -1,5 +1,5 @@
 // Adresse de la fonction qui prévient sur Discord (voir discord/). Vide : le formulaire reste caché.
-const DEMANDES = '';
+const DEMANDES = 'https://bac-a-jeux-demandes.vercel.app/api/demande';
 const GITHUB = 'https://github.com/RoxyFr/bac-a-jeux';
 const EN_LIGNE = 'https://roxyfr.github.io/bac-a-jeux/';
 let M, META;
