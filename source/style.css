@@ -102,6 +102,10 @@ h1:focus, h2:focus { outline: none; box-shadow: none; }
 .machines { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.1rem; margin-top: .5rem; }
 .piece.large { grid-column: 1 / -1; }
 .ram { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem; margin-top: .5rem; }
+.trois { grid-template-columns: repeat(3, 1fr); }
+.ou, .nuage { max-width: 900px; margin-top: 1.6rem; }
+.nuage .lu { margin: .9rem 0 1.8rem; }
+.pieces > p.large { font-weight: 400; }
 .ram .etiquette { min-height: 68px; text-align: center; }
 details { margin-bottom: 1.4rem; }
 summary { cursor: pointer; text-decoration: underline; text-underline-offset: .2em; padding: .3rem 0; }
@@ -246,6 +250,8 @@ body.resultat #bac, body.liste #bac { display: none; }
 @media (max-width: 560px) {
   .pieces { grid-template-columns: 1fr; }
   .ram { grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .trois { grid-template-columns: repeat(3, 1fr); }
+  .trois .etiquette { padding-inline: .3rem; font-size: 1rem; }
   #haut { flex-wrap: wrap; padding-bottom: .4rem; gap: .7rem 1rem; }
   .avance { order: 3; flex-basis: 100%; max-width: none; margin: 0; }
   .etiquettes { grid-template-columns: 1fr 1fr; gap: .9rem .7rem; margin-top: 1.4rem; }

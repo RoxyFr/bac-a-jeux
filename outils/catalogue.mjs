@@ -87,6 +87,30 @@ if (jeux.length < Math.max(50000, avant * .9)) throw new Error('Catalogue trop p
 
 fs.writeFileSync(LISTE, JSON.stringify(jeux));
 
+// GeForce Now : la liste que NVIDIA affiche sur son site, avec l'abonnement qu'il faut. Si elle ne répond pas, on garde la dernière.
+async function lireGeforceNow() {
+  const r = {};
+  let apres = '';
+  do {
+    const rep = await fetch('https://api-prod.nvidia.com/services/gfngames/v1/gameList', { method: 'POST', headers: { 'content-type': 'text/plain' }, signal: AbortSignal.timeout(45000),
+      body: `{ apps(country:"FR" language:"en_US" after:"${apres}") { pageInfo { endCursor hasNextPage } items { variants { appStore storeUrl } gfn { minimumMembershipTierLabel playType } } } }` });
+    const { items, pageInfo } = (await rep.json()).data.apps;
+    for (const j of items) for (const v of j.variants) {
+      const id = v.appStore === 'STEAM' && /\/app\/(\d+)/.exec(v.storeUrl || '')?.[1], palier = j.gfn?.minimumMembershipTierLabel;
+      if (id) r[id] = /^ultim/i.test(palier || '') ? 3 : j.gfn?.playType === 'INSTALL_TO_PLAY' ? 4 : palier ? 2 : 1;
+    }
+    if (pageInfo.hasNextPage && pageInfo.endCursor === apres) throw new Error('la liste tourne en rond');
+    apres = pageInfo.hasNextPage ? pageInfo.endCursor : '';
+  } while (apres);
+  return r;
+}
+let gfn = cache('gfn');
+try {
+  const neuf = await lireGeforceNow(), n = Object.keys(neuf).length;
+  if (n < Math.max(1000, Object.keys(gfn).length * .8)) throw new Error('liste trop courte : ' + n);
+  gfn = neuf; ranger('gfn', gfn); console.log('GeForce Now', n, 'jeux');
+} catch (e) { console.log('GeForce Now raté, on garde la dernière liste :', e.message); }
+
 const configs = cache('configs'), durees = cache('durees');
 // Pour les jeux dont la config n'est pas lue : on devine la carte graphique qu'il faut
 // d'après les tags, l'année, le prix et le nombre d'avis des jeux dont on la connaît (régression linéaire).
@@ -125,13 +149,14 @@ function ecrire() {
   const morceaux = [], estimer = estimateur();
   let i = 0, lus = 0;
   while (i < jeux.length) {
-    const l = jeux.slice(i, i + (i ? 25000 : 6000)), n = morceaux.length, col = k => l.map(g => g[k]), config = {}, duree = {};
+    const l = jeux.slice(i, i + (i ? 25000 : 6000)), n = morceaux.length, col = k => l.map(g => g[k]), config = {}, duree = {}, nuage = {};
     l.forEach((g, k) => {
       if (configs[g.id]) { const c = lireConfig(configs[g.id]); config[k] = [c.ram || 0, c.gpu || 0, c.cpu || 0]; lus++; }
+      if (gfn[g.id]) nuage[k] = gfn[g.id];
       if (durees[g.id]) duree[k] = durees[g.id];
     });
     fs.writeFileSync(path.join(SORTIE, `jeux-${n}.json`), JSON.stringify({ id: col('id'), nom: col('nom'), prix: col('prix'), plein: l.map(g => g.plein === g.prix ? 0 : g.plein), jour: col('jour'), an: col('an'), avis: col('avis'), pos: col('pos'), d: col('d'),
-      nt: l.map(g => g.tags.length), est: l.map(g => Math.max(0, Math.min(40, Math.round((estimer(traits(g)) - 6) * 4)))), t: l.flatMap(g => g.tags.map(t => t[0] * 10 + t[1])), config, duree }));
+      nt: l.map(g => g.tags.length), est: l.map(g => Math.max(0, Math.min(40, Math.round((estimer(traits(g)) - 6) * 4)))), t: l.flatMap(g => g.tags.map(t => t[0] * 10 + t[1])), config, duree, gfn: nuage }));
     morceaux.push(l.length); i += l.length;
   }
   // Textes et images : 4000 petits fichiers, la page ne charge que ceux qu'elle affiche.

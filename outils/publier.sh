@@ -7,7 +7,7 @@ node outils/assembler.mjs
 test -s site/donnees/meta.json
 # Les configs et les durées déjà lues voyagent avec le site, pour que la lecture de la nuit reprenne où elle en était.
 mkdir -p site/lectures
-cp outils/cache/configs.json outils/cache/durees.json site/lectures/
+for f in configs durees gfn; do if [ -f outils/cache/$f.json ]; then cp outils/cache/$f.json site/lectures/; fi; done
 if [ -z "${GITHUB_ACTIONS:-}" ]; then
   jour() { node -pe 'JSON.parse(fs.readFileSync(0)).date'; }
   ici=$(jour < site/donnees/meta.json); ligne=$(curl -fsS https://roxyfr.github.io/bac-a-jeux/donnees/meta.json | jour)

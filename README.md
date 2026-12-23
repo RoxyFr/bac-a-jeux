@@ -28,8 +28,10 @@ Tu cliques sur tes réponses, le bac se vide au fur et à mesure. Une quarantain
 
 - **Presque tout Steam.** Gros jeux, indés, sorties récentes. Il manque les jeux pour adultes et ceux qui ne sont plus en vente.
 - **Un filtre pour ton PC.** Tape « intel » ou « rtx », choisis ta pièce dans la liste, et les jeux trop lourds sortent du bac. Tu ne connais pas ton modèle ? Dis juste à quoi ressemble ton PC.
+- **GeForce Now.** Dis si tu joues avec, seul ou en plus de ton PC, et quel abonnement tu as. La liste des jeux est relue chaque nuit chez NVIDIA.
 - **Des duels.** Deux jeux, tu prends celui qui te tente. Ça aide quand on ne sait pas dire ce qu'on aime.
 - **La liste complète.** Recherche, genres, prix, promos, jeux en français.
+- **Tes jeux de côté.** Mets un jeu dans « À essayer », et récupère un « Pas pour moi » si tu changes d'avis.
 
 <img src="images/liste.jpg" alt="La page Tous les jeux">
 
@@ -97,4 +99,4 @@ Pour ajouter un jeu écarté par le tri, mets son numéro Steam dans `outils/ajo
 
 Mets une étoile en haut de la page, ça aide d'autres gens à tomber dessus.
 
-<sub>Ce site n'a aucun lien avec Valve. Les noms, images et textes des jeux appartiennent à leurs éditeurs.</sub>
+<sub>Ce site n'a aucun lien avec Valve ni NVIDIA. Les noms, images et textes des jeux appartiennent à leurs éditeurs.</sub>

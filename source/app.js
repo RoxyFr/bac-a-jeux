@@ -284,7 +284,7 @@ function champPropose({ id, valeur, exemple, liste, change }) {
 
 function config(q) {
   const trouvee = etat.config ? '' : carteDuNavigateur();
-  const c = { gpu: '', cpu: '', ram: 0, type: null, ...etat.config };
+  const c = { ou: 'pc', abo: null, gpu: '', cpu: '', ram: 0, type: null, ...etat.config };
   if (trouvee) c.gpu = nomCarte(trouvee);
   const valider = h('button', { class: 'gros', onclick: () => { etat.config = { ...c }; garder(); avancer(q.id); } }, 'Valider');
   function ligne(cle, nom, exemple, liste, lire) {
@@ -299,28 +299,31 @@ function config(q) {
   }
   function apercu() {
     const pc = lirePC(c);
-    valider.disabled = !(pc.ram || pc.gpuNote || pc.cpuNote);
+    pieces.hidden = aide.hidden = !surPC(c); nuage.hidden = c.ou === 'pc';
+    valider.disabled = (surPC(c) && !(pc.ram || pc.gpuNote || pc.cpuNote)) || (c.ou !== 'pc' && !abonnement(c));
     const essai = { ...etat, config: c };
     bac(M.choisir(essai, 9), nb(M.classer(essai).total, 'jeu encore dans le bac', 'jeux encore dans le bac'));
   }
   // Une rangée de boutons où un seul reste enfoncé. Recliquer dessus l'enlève.
   function rangee(classe, choix, cle, vide) {
-    const r = h('div', { class: classe }, choix.map(([v, t]) => h('button', { class: 'etiquette', 'aria-pressed': String(c[cle] === v), onclick: ev => {
+    const r = h('div', { class: classe }, choix.map(([v, t]) => h('button', { class: 'etiquette', 'aria-pressed': String(c[cle] === v), onclick: () => {
       c[cle] = c[cle] === v ? vide : v;
-      for (const b of r.children) b.setAttribute('aria-pressed', 'false');
-      ev.currentTarget.setAttribute('aria-pressed', String(c[cle] === v)); apercu();
+      [...r.children].forEach((b, i) => b.setAttribute('aria-pressed', String(c[cle] === choix[i][0]))); apercu();
     } }, t)));
     return r;
   }
   const gpu = ligne('gpu', 'Carte graphique', 'NVIDIA, AMD, Intel...', LISTE_CARTES, lireCartes), cpu = ligne('cpu', 'Processeur', 'Intel, Ryzen, i5...', LISTE_PROCESSEURS, lireProcesseurs);
-  afficher(h('section', { class: 'question' }, h('h1', {}, q.titre), h('p', { class: 'aide' }, q.aide),
-    h('div', { class: 'pieces' }, gpu.el, cpu.el, h('div', { class: 'piece large' }, h('p', {}, 'Mémoire (RAM)'), rangee('ram', [[4, '4 Go'], [8, '8 Go'], [16, '16 Go'], [32, '32 Go ou plus']], 'ram', 0)),
-      h('div', { class: 'piece large' }, h('p', {}, "Tu sais pas ? Prends celui qui ressemble au tien, on estime ce que tu n'as pas rempli."), rangee('machines', MACHINES.map(m => [m.id, m.t]), 'type', null))),
-    h('details', {}, h('summary', {}, 'Où trouver le modèle exact ?'),
+  const nuage = h('div', { class: 'piece nuage' }, h('p', {}, 'Ton abonnement GeForce Now'), rangee('ram trois', ABONNEMENTS.map(a => [a.id, a.t]), 'abo', null),
+    h('p', { class: 'lu' }, 'GeForce Now fait tourner le jeu à la place de ton PC. Il faut quand même avoir le jeu sur Steam.'));
+  const pieces = h('div', { class: 'pieces' }, h('p', { class: 'piece large' }, 'Remplis ce que tu connais, le reste peut rester vide.'), gpu.el, cpu.el, h('div', { class: 'piece large' }, h('p', {}, 'Mémoire (RAM)'), rangee('ram', [[4, '4 Go'], [8, '8 Go'], [16, '16 Go'], [32, '32 Go ou plus']], 'ram', 0)),
+      h('div', { class: 'piece large' }, h('p', {}, "Tu sais pas ? Prends celui qui ressemble au tien, on estime ce que tu n'as pas rempli."), rangee('machines', MACHINES.map(m => [m.id, m.t]), 'type', null)));
+  const aide = h('details', {}, h('summary', {}, 'Où trouver le modèle exact ?'),
       h('p', {}, 'Windows : appuie sur Ctrl + Maj + Échap, puis ouvre Performances. Les trois y sont.'),
       h('p', {}, 'Linux : ouvre les paramètres du système, puis « À propos ».'),
-      h('p', {}, 'Steam : menu Aide, puis Informations système.')),
-    pied(q, valider)));
+      h('p', {}, 'Steam : menu Aide, puis Informations système.'));
+  afficher(h('section', { class: 'question' }, h('h1', {}, q.titre), h('p', { class: 'aide' }, q.aide),
+    h('div', { class: 'piece ou' }, h('p', {}, 'Tu joues avec'), rangee('ram trois', [['pc', 'Mon PC'], ['gfn', 'GeForce Now'], ['deux', 'Les deux']], 'ou', 'pc')),
+    nuage, pieces, aide, pied(q, valider)));
   gpu.maj(); cpu.maj();
   quandCharge = apercu;
 }
@@ -397,7 +400,7 @@ function resultat() {
   // Les réponses datent d'une visite précédente et tous les jeux ne sont pas encore là : on refait le tri à la fin.
   if (M.charges < M.total) quandCharge = () => { if (M.charges === M.total) { const y = scrollY; resultat(); scrollTo(0, y); } };
 }
-function decrirePC() { const p = lirePC(etat.config); return [p.type, p.gpuNom, p.cpuNom, p.ram && `${p.ram} Go`].filter(Boolean).join(', '); }
+function decrirePC() { const p = lirePC(etat.config), abo = abonnement(etat.config); return [abo && `GeForce Now ${abo.t}`, p.type, p.gpuNom, p.cpuNom, p.ram && `${p.ram} Go`].filter(Boolean).join(', '); }
 function changer(id) { place = etat.ici; retour = true; question(id); }
 
 // Les jeux rangés à la main : ceux à essayer, puis ceux qu'on a écartés et qu'on peut remettre.

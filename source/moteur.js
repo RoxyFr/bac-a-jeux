@@ -5,7 +5,7 @@ function creerMoteur(meta) {
   const N = meta.total, AUJ = Math.floor(Date.now() / DUREE_JOUR);
   const TAG = new Map(meta.tags.map((t, i) => [t, i])), NT = meta.tags.length;
   const ids = new Int32Array(N), prix = new Int32Array(N), plein = new Int32Array(N), jour = new Int32Array(N), an = new Int32Array(N), avis = new Int32Array(N);
-  const pos = new Uint8Array(N), drap = new Int32Array(N), duree = new Float32Array(N), ram = new Float32Array(N), gpu = new Uint16Array(N), cpu = new Uint16Array(N), lue = new Uint8Array(N), est = new Uint16Array(N), base = new Float32Array(N), normes = new Float32Array(N);
+  const pos = new Uint8Array(N), drap = new Int32Array(N), duree = new Float32Array(N), ram = new Float32Array(N), gpu = new Uint16Array(N), cpu = new Uint16Array(N), lue = new Uint8Array(N), gfn = new Uint8Array(N), est = new Uint16Array(N), base = new Float32Array(N), normes = new Float32Array(N);
   const noms = [], parId = new Map(), morceaux = [];
   let n = 0, idf = null;
   const affinites = new Map(), proches = new Map(), denses = new Map();
@@ -18,6 +18,7 @@ function creerMoteur(meta) {
     get depuis() { return AUJ - jour[this.i]; }
     get an() { const j = an[this.i] || jour[this.i]; return j ? new Date(j * DUREE_JOUR).getUTCFullYear() : 0; }
     get config() { const i = this.i; return lue[i] ? { ram: ram[i], gpu: gpu[i], cpu: cpu[i] } : null; }
+    get gfn() { return gfn[this.i]; }
     // Carte lue sur Steam, sinon estimée. L'estimation se trompe souvent d'un facteur 2, alors on demande le double.
     get besoin() { const i = this.i; return { ram: ram[i], gpu: gpu[i] || est[i] * 2, cpu: cpu[i] }; }
   }
@@ -33,6 +34,7 @@ function creerMoteur(meta) {
       base[g] = (r - .8) * 7 + Math.min(1.8, .6 * Math.log10(Math.max(m.avis[i], 5) / 1000));
     }
     for (const i in m.config) { const g = debut + +i, c = m.config[i]; lue[g] = 1; ram[g] = c[0]; gpu[g] = c[1]; cpu[g] = c[2]; }
+    for (const i in m.gfn) gfn[debut + +i] = m.gfn[i];
     for (const i in m.duree) duree[debut + +i] = m.duree[i];
     if (!idf) { // calculé sur les jeux les plus connus, une fois pour toutes
       const f = new Float32Array(NT);
@@ -105,12 +107,15 @@ function creerMoteur(meta) {
     const r = actives(etat.rep), pc = lirePC(etat.config), notes = Float32Array.from(base.subarray(0, n)), ok = new Uint8Array(n).fill(1), g = new Jeu(0);
     for (const i of rangs([...etat.aimes, ...etat.rejets, ...etat.joues])) ok[i] = 0;
     if (!a(r, 'vr', 'oui', 'que')) for (let i = 0; i < n; i++) if (drap[i] & F.vr) ok[i] = 0;
-    if (pc.ram || pc.gpuNote || pc.cpuNote) for (let i = 0; i < n; i++) if (ok[i]) { g.i = i; if (bloque(g.besoin, pc)) ok[i] = 0; else if (!gpu[i]) notes[i] -= 1.5; } // à goût égal, on préfère une config vérifiée
+    // Un jeu que GeForce Now fait tourner n'a besoin ni du bon PC ni du bon système.
+    const abo = abonnement(etat.config), nuage = new Uint8Array(n);
+    if (abo) for (let i = 0; i < n; i++) if (abo.niveaux.includes(gfn[i])) nuage[i] = 1; else if (!surPC(etat.config)) ok[i] = 0;
+    if (pc.ram || pc.gpuNote || pc.cpuNote) for (let i = 0; i < n; i++) if (ok[i] && !nuage[i]) { g.i = i; if (bloque(g.besoin, pc)) ok[i] = 0; else if (!gpu[i]) notes[i] -= 1.5; } // à goût égal, on préfère une config vérifiée
     for (const q of QUESTIONS) {
       const opts = choisies(q, r);
       if (!opts.length) continue;
       const gardes = opts.filter(o => o.garde);
-      if (gardes.length) for (let i = 0; i < n; i++) if (ok[i]) { g.i = i; for (const o of gardes) if (!o.garde(g)) { ok[i] = 0; break; } }
+      if (gardes.length) for (let i = 0; i < n; i++) if (ok[i] && !(nuage[i] && q.id === 'systeme')) { g.i = i; for (const o of gardes) if (!o.garde(g)) { ok[i] = 0; break; } }
       for (const o of opts) if (o.sans) { const t = affinite(o.sans); for (let i = 0; i < n; i++) if (t[i] > 3) ok[i] = 0; }
       const p = q.poids || 0, pour = opts.filter(o => o.aime || o.note), t = pour.map(o => o.aime ? affinite(o.aime) : null);
       if (p && pour.length) for (let i = 0; i < n; i++) if (ok[i]) {
@@ -189,8 +194,12 @@ function creerMoteur(meta) {
     if (pc.gpuNote && !c.gpu) flou.push('la carte graphique');
     if (pc.cpuNote && !c.cpu) flou.push('le processeur');
     if (pc.ram && !c.ram) flou.push('la mémoire');
-    const trop = bloque(g.besoin, pc);
-    if (trop) contre.unshift(trop.includes('gpu') && !c.gpu ? 'Sa config minimale risque de dépasser ton PC. Vérifie-la sur Steam.' : `Il demande plus que ton PC : ${trop.map(x => ({ ram: 'mémoire', gpu: 'carte graphique', cpu: 'processeur' })[x]).join(', ')}.`);
+    const trop = bloque(g.besoin, pc), abo = abonnement(etat.config), nuage = abo?.niveaux.includes(g.gfn);
+    if (nuage) {
+      pour.push({ t: trop ? 'Trop lourd pour ton PC, mais il tourne sur GeForce Now.' : g.config && !flou.length && surPC(etat.config) ? 'Il tourne sur ton PC et sur GeForce Now.' : 'Il tourne sur GeForce Now avec ton abonnement.', f: 8 });
+      if (g.gfn === 4) contre.push('Sur GeForce Now, il faut l\'installer avant de jouer.');
+    } else if (abo && !surPC(etat.config)) contre.unshift(!g.gfn ? "Il n'est pas sur GeForce Now." : `Sur GeForce Now, il demande ${g.gfn === 3 ? "l'abonnement Ultimate" : 'un abonnement payant'}.`);
+    else if (trop) contre.unshift(trop.includes('gpu') && !c.gpu ? 'Sa config minimale risque de dépasser ton PC. Vérifie-la sur Steam.' : `Il demande plus que ton PC : ${trop.map(x => ({ ram: 'mémoire', gpu: 'carte graphique', cpu: 'processeur' })[x]).join(', ')}.${abo && g.gfn ? ` GeForce Now peut le faire tourner, mais avec ${g.gfn === 3 ? "l'abonnement Ultimate" : 'un abonnement payant'}.` : ''}`);
     else if (!g.config && flou.length) contre.unshift("On n'a pas encore lu sa config minimale. Vu les jeux du même genre, ça devrait tourner, mais vérifie sur Steam.");
     else if (flou.length) contre.unshift(`Steam reste flou sur ${flou.join(' et ')} qu'il faut. Vérifie la fiche.`);
     else if (pc.gpuNote || pc.cpuNote || pc.ram) pour.push({ t: 'Ton PC a au moins la config minimale.', f: 8 });

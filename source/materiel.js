@@ -122,7 +122,14 @@ const MACHINES = [
   { id: 'deck', t: 'Un Steam Deck', gpu: 3800, cpu: 9000, ram: 16 }
 ];
 // Ce que le visiteur a rempli, en notes comparables. Une pièce tapée passe avant la machine type.
+// GeForce Now. Dans les données, chaque jeu porte 0 (absent), 1 (tous les abonnements), 2 (payant),
+// 3 (Ultimate) ou 4 (payant, et il faut l'installer avant de jouer).
+const ABONNEMENTS = [{ id: 'gratuit', t: 'Gratuit', niveaux: [1] }, { id: 'performance', t: 'Performance', niveaux: [1, 2, 4] }, { id: 'ultimate', t: 'Ultimate', niveaux: [1, 2, 3, 4] }];
+const surPC = c => c?.ou !== 'gfn';
+const abonnement = c => c?.ou === 'gfn' || c?.ou === 'deux' ? ABONNEMENTS.find(a => a.id === c.abo) : undefined;
+
 function lirePC(c) {
+  if (!surPC(c)) return { ram: 0 };
   const g = c?.gpu ? lireCartes(c.gpu)[0] : null, p = c?.cpu ? lireProcesseurs(c.cpu)[0] : null, m = MACHINES.find(x => x.id === c?.type);
   return { type: m?.t, ram: c?.ram || m?.ram || 0, gpuNom: g?.nom, gpuNote: g?.note || m?.gpu, cpuNom: p?.nom, cpuNote: p?.note || m?.cpu };
 }

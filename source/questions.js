@@ -98,7 +98,7 @@ const QUESTIONS = [
     { id: 'raquette', t: 'Tennis, volley', aime: ['Tennis', 'Volleyball'], dit: 'Il y a un filet au milieu.' },
     { id: 'manager', t: 'Diriger une équipe', aime: ['Management'], dit: "Tu diriges l'équipe." } ] },
 
-  { id: 'config', type: 'config', titre: "Il a quoi dans le ventre, ton PC ?", aide: "On enlève les jeux qui demandent plus que ta config. Remplis ce que tu connais, le reste peut rester vide.", nom: 'Ton PC' },
+  { id: 'config', type: 'config', titre: "Il a quoi dans le ventre, ton PC ?", aide: "On enlève les jeux qui ne tourneront pas chez toi.", nom: 'Ton PC' },
 
   { id: 'duel1', type: 'duel' },
 
