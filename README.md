@@ -9,7 +9,7 @@
 ### [Ouvrir le site](https://roxyfr.github.io/bac-a-jeux/)
 
 [![Étoiles](https://img.shields.io/github/stars/RoxyFr/bac-a-jeux?style=for-the-badge&label=%C3%A9toiles&color=ffd91a&labelColor=101c46)](https://github.com/RoxyFr/bac-a-jeux/stargazers)
-![Jeux](https://img.shields.io/badge/jeux-131%20965-d81e2c?style=for-the-badge&labelColor=101c46)
+![Jeux](https://img.shields.io/badge/jeux-plus%20de%20130%20000-d81e2c?style=for-the-badge&labelColor=101c46)
 ![Gratuit](https://img.shields.io/badge/gratuit-sans%20compte-1f56c4?style=for-the-badge&labelColor=101c46)
 
 </div>

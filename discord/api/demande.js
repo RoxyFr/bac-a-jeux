@@ -33,7 +33,7 @@ export async function POST(req) {
   if (recentes.length >= 40 || recentes.filter(r => r.ip === ip).length >= 5) return rendre(429);
   recentes.push({ ip, quand: maintenant });
 
-  const lignes = [`Demande de jeu : ${jeu}`], raison = propre(d.raison, 500), pseudo = propre(d.pseudo, 40);
+  const lignes = [`Demande de jeu : ${jeu}`, `Pour : ${d.ou === 'gfn' ? 'GeForce Now' : d.ou === 'deux' ? 'Steam et GeForce Now' : 'Steam'}`], raison = propre(d.raison, 500), pseudo = propre(d.pseudo, 40);
   if (raison) lignes.push(`Pourquoi : ${raison}`);
   lignes.push(`De : ${pseudo || 'sans pseudo'}`);
   const salon = await discord('/users/@me/channels', { recipient_id: process.env.DISCORD_USER_ID.trim() });

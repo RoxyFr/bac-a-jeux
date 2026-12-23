@@ -182,7 +182,7 @@ function question(id) {
   const choix = new Set(etat.rep[id] || []);
   const valider = q.multi && h('button', { class: 'gros', disabled: !choix.size, onclick: () => avancer(id) }, 'Valider');
   const poser = () => { if (choix.size) etat.rep[id] = [...choix]; else delete etat.rep[id]; garder(); };
-  const illustre = q.options.filter(o => o.aime).length >= q.options.length / 2;
+  const illustre = q.images; // seulement là où une jaquette montre vraiment la réponse
   const ex = illustre ? M.exemples(q) : [];
   const boutons = q.options.map((o, i) => h('li', {}, h('button', {
     class: 'etiquette', 'aria-pressed': String(choix.has(o.id)),
@@ -470,6 +470,8 @@ function demander(nom = '') {
   const champ = (id, t, n, props = {}) => h('p', { class: 'champ-nomme' }, h('label', { for: id }, t), h(props.long ? 'textarea' : 'input', { id, name: id, class: 'champ', maxlength: n, autocomplete: 'off', required: props.requis, rows: props.long ? 4 : null }));
   const deja = h('div', { class: 'deja', role: 'status' }), suite = h('p', { class: 'lu', role: 'status' });
   const envoyer = h('button', { class: 'gros', type: 'submit' }, 'Envoyer la demande');
+  const lieu = h('fieldset', { class: 'lieu' }, h('legend', {}, 'Il manque où ?'), h('div', { class: 'ram trois' }, [['steam', 'Steam'], ['gfn', 'GeForce Now'], ['deux', 'Les deux']].map(([v, t]) =>
+    h('label', { class: 'etiquette' }, h('input', { type: 'radio', name: 'ou', value: v, checked: v === 'steam', onchange: () => verifier() }), t))));
   const f = h('form', { class: 'demande', onsubmit: async ev => {
     ev.preventDefault();
     envoyer.disabled = true; suite.textContent = 'Envoi en cours...';
@@ -480,13 +482,14 @@ function demander(nom = '') {
       suite.textContent = r.status === 429 ? 'Trop de demandes pour le moment. Réessaie dans une heure.' : "La demande n'est pas partie. Réessaie dans quelques minutes.";
     } catch { suite.textContent = "La demande n'est pas partie. Vérifie ta connexion et réessaie."; }
     envoyer.disabled = false;
-  } }, champ('jeu', 'Nom du jeu ou lien Steam', 150, { requis: true }), deja, champ('raison', 'Pourquoi lui ? (facultatif)', 500, { long: true }), champ('pseudo', 'Ton pseudo (facultatif)', 40),
+  } }, lieu, champ('jeu', 'Nom du jeu ou lien Steam', 150, { requis: true }), deja, champ('raison', 'Pourquoi lui ? (facultatif)', 500, { long: true }), champ('pseudo', 'Ton pseudo (facultatif)', 40),
     h('p', { class: 'piege', 'aria-hidden': 'true' }, h('input', { name: 'site', tabindex: '-1', autocomplete: 'off' })), h('div', { class: 'rang' }, envoyer), suite);
   afficher(h('section', { class: 'question' }, h('h1', {}, 'Demander un jeu'), h('p', { class: 'aide' }, 'Il manque un jeu ? Dis-nous lequel.'), f));
   const entree = f.querySelector('#jeu');
   const verifier = () => {
+    const ou = new FormData(f).get('ou');
     const l = M.plat(entree.value).length < 3 ? [] : M.chercher({ texte: entree.value }).slice(0, 3).map(i => M.jeu(i));
-    deja.replaceChildren(...(l.length ? [h('p', {}, 'Déjà sur le site :'), ...l.map(g => h('a', { href: steam(g), target: '_blank', rel: 'noopener' }, visuel(g, 'tete'), g.nom))] : []));
+    deja.replaceChildren(...(l.length ? [h('p', {}, 'Déjà sur le site :'), ...l.map(g => h('a', { href: steam(g), target: '_blank', rel: 'noopener' }, visuel(g, 'tete'), h('span', {}, g.nom, ou !== 'steam' && h('small', {}, g.gfn ? 'Déjà sur GeForce Now' : 'Pas sur GeForce Now'))))] : []));
   };
   entree.value = nom; entree.addEventListener('input', verifier); verifier(); entree.focus();
 }

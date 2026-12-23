@@ -230,8 +230,9 @@ function creerMoteur(meta) {
 
   // Le jeu connu qui illustre le mieux chaque réponse, sans répétition dans la question.
   function exemples(q) {
-    const pris = new Set(), k = Math.min(n, 2500);
+    const pris = new Set(rangs(q.options.map(o => o.ex))), k = Math.min(n, 2500);
     return q.options.map(o => {
+      if (parId.has(o.ex)) return new Jeu(parId.get(o.ex)); // choisi à la main
       if (!o.aime) return null;
       const t = affinite(o.aime); let best = -1, max = 0;
       for (let i = 0; i < k; i++) if (!pris.has(i) && !(drap[i] & F.vr)) { const v = t[i] ** 3 * Math.log(avis[i]); if (v > max) { max = v; best = i; } }

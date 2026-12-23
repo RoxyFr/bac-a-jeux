@@ -30,7 +30,9 @@ async function lire(url, essais = 6) {
 const listeTags = await lire('https://store.steampowered.com/tagdata/populartags/english');
 if (!listeTags) throw new Error('Steam ne donne pas la liste des tags');
 const TAGS = listeTags.map(t => t.name.trim()), rangTag = new Map(listeTags.map((t, i) => [t.tagid, i]));
-const ADULTE = new Set(['Hentai', 'Sexual Content', 'NSFW', 'Nudity']);
+// Les jeux de sexe restent dehors. Un peu de nudité dans un gros jeu (Cyberpunk, The Witcher) ne suffit pas à l'écarter :
+// plus un jeu a d'avis, plus ces tags doivent être haut pour le sortir.
+const ADULTE = new Set(['Hentai', 'NSFW']), OSE = new Set(['Sexual Content', 'Nudity']);
 
 // Une fiche Steam réduite à ce que le site utilise. null : on ne la garde pas.
 const refus = {};
@@ -41,8 +43,8 @@ function reduire(f, force) {
   const o = f.best_purchase_option;
   if (!f.is_free && !o && !force) return non('pas en vente');
   if (!f.assets?.header) return non('sans image');
-  const tags = (f.tags || []).filter(t => rangTag.has(t.tagid)), noms = tags.slice(0, 12).map(t => TAGS[rangTag.get(t.tagid)]);
-  if (!force && (noms.some(n => ADULTE.has(n)) || (f.content_descriptorids || []).some(i => i === 3 || i === 4))) return non('adulte');
+  const nb = f.reviews?.summary_filtered?.review_count || 0, tags = (f.tags || []).filter(t => rangTag.has(t.tagid)), noms = tags.slice(0, 12).map(t => TAGS[rangTag.get(t.tagid)]);
+  if (!force && (noms.some(n => ADULTE.has(n)) || noms.slice(0, nb >= 100000 ? 0 : nb >= 1000 ? 6 : 12).some(n => OSE.has(n)) || (f.content_descriptorids || []).some(i => i === 3 || i === 4))) return non('adulte');
   const c = f.categories || {}, cats = new Set([...(c.supported_player_categoryids || []), ...(c.feature_categoryids || []), ...(c.controller_categoryids || [])]);
   const a = (...x) => x.some(i => cats.has(i)), p = f.platforms || {}, fr = (f.supported_languages || []).find(l => l.elanguage === 2);
   const r = f.reviews?.summary_filtered || {}, max = tags[0]?.weight || 1, chemin = f.assets.asset_url_format, prefixe = `steam/apps/${f.appid}/`;
