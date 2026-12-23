@@ -18,8 +18,8 @@ function creerMoteur(meta) {
     get depuis() { return AUJ - jour[this.i]; }
     get an() { const j = an[this.i] || jour[this.i]; return j ? new Date(j * DUREE_JOUR).getUTCFullYear() : 0; }
     get config() { const i = this.i; return lue[i] ? { ram: ram[i], gpu: gpu[i], cpu: cpu[i] } : null; }
-    // Carte lue sur Steam, sinon estimée.
-    get besoin() { const i = this.i; return { ram: ram[i], gpu: gpu[i] || est[i], cpu: cpu[i] }; }
+    // Carte lue sur Steam, sinon estimée. L'estimation se trompe souvent d'un facteur 2, alors on demande le double.
+    get besoin() { const i = this.i; return { ram: ram[i], gpu: gpu[i] || est[i] * 2, cpu: cpu[i] }; }
   }
 
   function ajouter(m) {
@@ -105,7 +105,7 @@ function creerMoteur(meta) {
     const r = actives(etat.rep), pc = lirePC(etat.config), notes = Float32Array.from(base.subarray(0, n)), ok = new Uint8Array(n).fill(1), g = new Jeu(0);
     for (const i of rangs([...etat.aimes, ...etat.rejets, ...etat.joues])) ok[i] = 0;
     if (!a(r, 'vr', 'oui', 'que')) for (let i = 0; i < n; i++) if (drap[i] & F.vr) ok[i] = 0;
-    if (pc.ram || pc.gpuNote || pc.cpuNote) for (let i = 0; i < n; i++) if (ok[i]) { g.i = i; if (bloque(g.besoin, pc)) ok[i] = 0; }
+    if (pc.ram || pc.gpuNote || pc.cpuNote) for (let i = 0; i < n; i++) if (ok[i]) { g.i = i; if (bloque(g.besoin, pc)) ok[i] = 0; else if (!gpu[i]) notes[i] -= 1.5; } // à goût égal, on préfère une config vérifiée
     for (const q of QUESTIONS) {
       const opts = choisies(q, r);
       if (!opts.length) continue;

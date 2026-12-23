@@ -1,35 +1,98 @@
+<div align="center">
+
+<a href="https://roxyfr.github.io/bac-a-jeux/"><img src="images/accueil.jpg" alt="L'accueil de Bac à jeux, avec un tas de jaquettes" width="850"></a>
+
 # Bac à jeux
 
-Un site qui pose plein de questions et sort un jeu Steam qui te va : https://roxyfr.github.io/bac-a-jeux/
+**Tu ne sais pas à quoi jouer ? Réponds aux questions, le site te sort un jeu Steam.**
 
-Le tri se fait dans la page, avec les tags, les avis et les prix de Steam. Si tu donnes ta config, les jeux trop lourds sont enlevés. Quand la config minimale d'un jeu n'a pas encore été lue, le site l'estime d'après les jeux qui lui ressemblent.
+### [Ouvrir le site](https://roxyfr.github.io/bac-a-jeux/)
 
-## Mettre à jour
+[![Étoiles](https://img.shields.io/github/stars/RoxyFr/bac-a-jeux?style=for-the-badge&label=%C3%A9toiles&color=ffd91a&labelColor=101c46)](https://github.com/RoxyFr/bac-a-jeux/stargazers)
+![Jeux](https://img.shields.io/badge/jeux-131%20965-d81e2c?style=for-the-badge&labelColor=101c46)
+![Gratuit](https://img.shields.io/badge/gratuit-sans%20compte-1f56c4?style=for-the-badge&labelColor=101c46)
 
-Il faut Node 20 ou plus.
+</div>
+
+## Comment ça marche
+
+Tu cliques sur tes réponses, le bac se vide au fur et à mesure. Une quarantaine de questions en tout, et tu peux t'arrêter avant.
+
+| Tu réponds | Il te sort un jeu |
+| :---: | :---: |
+| <img src="images/question.jpg" alt="Une question avec des réponses en images"> | <img src="images/resultat.jpg" alt="Un jeu proposé, avec les raisons du choix"> |
+
+À la fin, tu as un jeu et cinq autres au cas où. Pour chacun, le site dit pourquoi il l'a choisi et ce qui risque de te gêner.
+
+## Ce qu'il y a dedans
+
+- **Presque tout Steam.** Gros jeux, indés, sorties récentes. Il manque les jeux pour adultes et ceux qui ne sont plus en vente.
+- **Un filtre pour ton PC.** Tape « intel » ou « rtx », choisis ta pièce dans la liste, et les jeux trop lourds sortent du bac. Tu ne connais pas ton modèle ? Dis juste à quoi ressemble ton PC.
+- **Des duels.** Deux jeux, tu prends celui qui te tente. Ça aide quand on ne sait pas dire ce qu'on aime.
+- **La liste complète.** Recherche, genres, prix, promos, jeux en français.
+
+<img src="images/liste.jpg" alt="La page Tous les jeux">
+
+## Bon à savoir
+
+Les réponses donnent des points aux jeux selon leurs tags Steam, leurs avis et leur prix. Tout se calcule dans ton navigateur : pas de compte, et tes réponses restent chez toi.
+
+Les configs minimales se lisent une par une sur Steam, donc ça prend du temps. Tant que celle d'un jeu n'est pas lue, le site l'estime d'après des jeux qui lui ressemblent, et il te le dit.
+
+<details>
+<summary><b>Faire tourner le site chez toi</b></summary>
+
+Il faut Node 20 ou plus, et Python pour le petit serveur.
 
 ```bash
-node outils/catalogue.mjs --minutes 60
+git clone https://github.com/RoxyFr/bac-a-jeux.git
 ```
-
-Récupère les jeux et les prix (environ cinq minutes), puis lit des configs minimales pendant une heure. Steam limite la lecture à environ 2 000 configs par heure. Ce qui est lu reste dans `outils/cache`, relancer la commande continue là où elle s'est arrêtée.
 
 ```bash
-bash outils/publier.sh
+cd bac-a-jeux
 ```
 
-Assemble le site et le met en ligne sur la branche `gh-pages`.
+Récupérer les jeux et les prix (environ cinq minutes) :
 
-## Ajouter un jeu qui manque
+```bash
+node outils/catalogue.mjs
+```
 
-Mets son numéro Steam (celui de l'adresse de sa page) dans `outils/ajouts.json`, puis relance les deux commandes.
+Assembler la page, puis l'ouvrir sur http://localhost:8000 :
 
-## Les fichiers
+```bash
+node outils/assembler.mjs
+```
 
-- `source/questions.js` : les questions et les points que donne chaque réponse
-- `source/moteur.js` : le classement
-- `source/materiel.js` : la puissance des cartes et des processeurs
-- `source/app.js` et `source/style.css` : l'affichage
-- `discord/demande.ts` : la fonction qui envoie les demandes de jeux en message privé
+```bash
+python3 -m http.server 8000 --directory site
+```
 
-Les noms, images et textes des jeux appartiennent à leurs éditeurs. Ce site n'est pas lié à Valve.
+Lire aussi des configs minimales pendant une heure. Relance la commande quand tu veux, elle reprend où elle s'était arrêtée :
+
+```bash
+node outils/catalogue.mjs --reprendre --minutes 60
+```
+
+Pour ajouter un jeu écarté par le tri, mets son numéro Steam dans `outils/ajouts.json`. Pour mettre en ligne : `bash outils/publier.sh`.
+
+</details>
+
+<details>
+<summary><b>Où est quoi</b></summary>
+
+| Fichier | Rôle |
+| --- | --- |
+| `source/questions.js` | Les questions et les points de chaque réponse |
+| `source/moteur.js` | Le classement des jeux |
+| `source/materiel.js` | La puissance des cartes graphiques et des processeurs |
+| `source/app.js`, `source/style.css` | L'affichage |
+| `outils/catalogue.mjs` | La collecte des jeux sur Steam |
+
+</details>
+
+## Il t'a trouvé un bon jeu ?
+
+Mets une étoile en haut de la page, ça aide d'autres gens à tomber dessus.
+
+<sub>Ce site n'a aucun lien avec Valve. Les noms, images et textes des jeux appartiennent à leurs éditeurs.</sub>

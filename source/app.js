@@ -1,5 +1,6 @@
 // Adresse de la fonction qui prévient sur Discord (voir discord/). Vide : le formulaire reste caché.
 const DEMANDES = '';
+const GITHUB = 'https://github.com/RoxyFr/bac-a-jeux';
 const EN_LIGNE = 'https://roxyfr.github.io/bac-a-jeux/';
 let M, META;
 const $ = id => document.getElementById(id);
@@ -71,7 +72,8 @@ function entete(page) {
     avance = h('label', { class: 'avance' }, reste ? `Question ${n}, encore ${reste} après` : `Question ${n}, la dernière`, h('progress', { value: n, max: n + reste }));
   }
   $('haut').replaceChildren(h('button', { class: 'enseigne', onclick: accueil }, 'Bac à jeux'), avance || '',
-    h('nav', {}, lien('Tous les jeux', 'tous', () => tous()), DEMANDES && lien('Demander un jeu', 'demande', () => demander())));
+    h('nav', {}, lien('Tous les jeux', 'tous', () => tous()), DEMANDES && lien('Demander un jeu', 'demande', () => demander()),
+      h('a', { class: 'onglet etoile', href: GITHUB, target: '_blank', rel: 'noopener', 'aria-label': 'Mettre une étoile sur GitHub' }, 'GitHub')));
 }
 
 // Le bac garde ses jaquettes d'une question à l'autre pour qu'on voie lesquelles bougent.
@@ -351,6 +353,7 @@ function resultat() {
   blocs.push(h('div', { class: 'rang fin' },
     enCours && h('button', { class: 'gros', onclick: () => question(etat.ici) }, 'Continuer les questions'),
     h('button', { class: 'lien', onclick: recommencer }, 'Repartir de zéro'),
+    h('a', { class: 'lien', href: GITHUB, target: '_blank', rel: 'noopener' }, "Le site t'a servi ? Mets une étoile sur GitHub"),
     h('p', {}, `Prix relevés le ${new Date(META.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.`)));
   afficher(h('section', { class: 'resultats' }, blocs));
   // Les réponses datent d'une visite précédente et tous les jeux ne sont pas encore là : on refait le tri à la fin.
