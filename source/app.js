@@ -73,7 +73,7 @@ function entete(page) {
   }
   $('haut').replaceChildren(h('button', { class: 'enseigne', onclick: accueil }, 'Bac à jeux'), avance || '',
     h('nav', {}, lien('Tous les jeux', 'tous', () => tous()), DEMANDES && lien('Demander un jeu', 'demande', () => demander()),
-      h('a', { class: 'onglet etoile', href: GITHUB, target: '_blank', rel: 'noopener', 'aria-label': 'Mettre une étoile sur GitHub' }, 'GitHub')));
+      h('a', { class: 'onglet', href: GITHUB, target: '_blank', rel: 'noopener', 'aria-label': 'Mettre une étoile sur GitHub' }, 'GitHub')));
 }
 
 // Le bac garde ses jaquettes d'une question à l'autre pour qu'on voie lesquelles bougent.

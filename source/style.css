@@ -31,9 +31,7 @@ h1:focus, h2:focus { outline: none; box-shadow: none; }
 #haut { display: flex; align-items: center; gap: 1.25rem; padding: 0 clamp(1rem, 4vw, 3.5rem); min-height: 68px; }
 .enseigne { font: 1.35rem/1 Bowlby, sans-serif; background: var(--rouge); border: 0; padding: 1.35rem 1.1rem .8rem; align-self: flex-start; color: #fff; box-shadow: 0 5px 0 #8f101b; }
 #haut nav { margin-left: auto; display: flex; gap: .4rem 1.4rem; }
-.onglet { border: 0; background: none; padding: .7rem 0; font-weight: 700; text-underline-offset: .35em; }
-.etoile { display: flex; align-items: center; gap: .4rem; text-decoration: none; }
-.etoile::before { content: ''; width: 1.25em; height: 1.25em; background: var(--jaune); clip-path: polygon(50% 2%, 63% 36%, 99% 38%, 71% 60%, 81% 95%, 50% 75%, 19% 95%, 29% 60%, 1% 38%, 37% 36%); }
+.onglet { color: inherit; text-decoration: none; border: 0; background: none; padding: .7rem 0; font-weight: 700; text-underline-offset: .35em; }
 .onglet:hover { text-decoration: underline; text-decoration-thickness: 3px; }
 .onglet[aria-current] { text-decoration: underline; text-decoration-thickness: 4px; text-decoration-color: var(--jaune); }
 .avance { flex: 1; max-width: 380px; margin-left: clamp(0rem, 3vw, 3rem); font-size: 1rem; }
